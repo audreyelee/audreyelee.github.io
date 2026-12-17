@@ -32,6 +32,24 @@ author_profile: true
     border: 1px solid #ddd; border-radius: 8px; padding: 1em;
   }
 
+  .pub-type {
+    padding: 0.2em 0.55em;
+    border-radius: 4px;
+
+    background: rgba(255, 255, 255, 0.9);
+    color: #555;
+
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  html[data-theme="dark"] .pub-type {
+    background: rgba(25, 25, 25, 0.9);
+    color: #ddd;
+  }
+
   .pub-title a, .pub-title { color: inherit; text-decoration: none; font-weight: 600; }
   .pub-title { font-size: 1rem; margin: .3rem 0 .15rem; }
   .pub-authors { font-size: .8rem; color: #888; margin: 0 0 .15rem; }
@@ -133,6 +151,12 @@ author_profile: true
     border: 1px solid #ddd; border-radius: 6px; padding: 5px 8px; font-size: .85rem; background: inherit; color: inherit; color-scheme: light dark;
   }
 
+  .pub-image-placeholder {
+    width: 100%;
+    height: 160px;
+    border-radius: 6px;
+    background: var(--global-border-color);
+  }
   .pub-group-header {
     grid-column: 1 / -1;
     font-size: .8rem;
@@ -188,6 +212,31 @@ author_profile: true
 <div id="pub-list" class="pub-list icon-mode">
   {% assign pubs = site.publications | sort: 'date' | reverse %}
   {% for pub in pubs %}
+
+    <!-- Set up card URL redirect -->
+    {% if pub.primary_url %}
+      {% assign card_url = pub.primary_url %}
+    {% else %}
+      {% assign card_url = pub.url | relative_url %}
+    {% endif %}
+
+    <!-- Scrape images/pubs for image matching the .md filename -->
+    {% assign image_extensions = ".png,.jpg,.jpeg,.svg" | split: "," %}
+    {% assign pub_image = nil %}
+
+    {% for extension in image_extensions %}
+      {% unless pub_image %}
+        {% assign candidate_path = "/images/pubs/" | append: pub.slug | append: extension %}
+        {% assign matching_file = site.static_files
+          | where: "path", candidate_path
+          | first %}
+
+        {% if matching_file %}
+          {% assign pub_image = candidate_path %}
+        {% endif %}
+      {% endunless %}
+    {% endfor %}
+
     <div class="pub-item"
          data-year="{{ pub.date | date: '%Y' }}"
          data-venue="{{ pub.venue }}"
@@ -197,10 +246,16 @@ author_profile: true
 
       <!-- ICON CARD -->
       <div class="pub-card">
-        {% if pub.image %}
-          <img src="{{ pub.image | relative_url }}" alt="">
+        <span class="pub-type">
+          {{ pub.type | replace: "_", " " }}
+        </span>
+        {% if pub_image %}
+          <img
+            src="{{ pub_image | relative_url }}"
+            alt="Preview image for {{ pub.title }}"
+          >
         {% else %}
-          <img src="{{ '/images/pubs/placeholder.png' | relative_url }}" alt="">
+          <div class="pub-image-placeholder" aria-hidden="true"></div>
         {% endif %}
         <h3 class="pub-title">{{ pub.title }}</h3>
         <p class="pub-authors">{% include pub_author_list.html authors=pub.authors %}</p>
@@ -208,7 +263,12 @@ author_profile: true
         <div class="pub-links">
           {% include pub_link_buttons.html pub=pub %}
         </div>
-        <a class="pub-card-link" href="{{ pub.permalink }}" aria-label="View {{ pub.title }} details"></a>
+        <a class="pub-card-link" href="{{ card_url }}"
+          {% if pub.primary_url %}
+            target="_blank"
+            rel="noopener"
+          {% endif %}
+          aria-label="Open {{ pub.title }}"></a>
       </div>
 
       <!-- DETAIL ROW -->
@@ -219,7 +279,12 @@ author_profile: true
         <div class="pub-links pub-links-compact">
           {% include pub_link_buttons.html pub=pub %}
         </div>
-        <a class="pub-row-link" href="{{ pub.permalink }}" aria-label="View {{ pub.title }} details"></a>
+        <a class="pub-row-link" href="{{ card_url }}"
+        {% if pub.primary_url %}
+          target="_blank"
+          rel="noopener"
+        {% endif %}
+        aria-label="Open {{ pub.title }}"></a>
       </div>
     </div>
   {% endfor %}

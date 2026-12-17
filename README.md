@@ -95,3 +95,17 @@ This repository was forked (then detached) by [Stuart Geiger](https://github.com
 [![GitHub stars](https://img.shields.io/github/stars/academicpages/academicpages.github.io)](https://github.com/academicpages/academicpages.github.io)
 [![GitHub forks](https://img.shields.io/github/forks/academicpages/academicpages.github.io)](https://github.com/academicpages/academicpages.github.io/fork)
 </div>
+
+# Updating the Website
+
+## Publications
+
+1. Copy `_templates/publication.md` into the appropriate year folder under `_publications/`.
+2. Rename the copied file using the convention `yyyy-firstauthor-few-descriptive-words.md`. Fill in the publication metadata
+3. Add a cover image to `images/pubs/` using the same base filename as the publication file. Supported formats are `.png`, `.jpg`, `.jpeg`, and `.svg`.
+
+For example:
+
+```text
+_publications/2026/2026-lee-flex.md
+images/pubs/2026-lee-flex.png

@@ -11,6 +11,7 @@ main:
   - title: "Publications"
     url: /publications/
 
+  # TODO: Add a Talks page and interactive map after the first recorded talk.
   # - title: "Talks"
   #   url: /talks/    
 
